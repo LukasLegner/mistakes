@@ -83,7 +83,7 @@ knitr::kable(tab, align=c("c", "c", "l"))
 ````
 
 Assuming equal population variances, calculate the $t$-statistic 
-for the difference between between the group averages.
+for the difference between the group averages.
 A positive $t$-statistic ($t>0$) should indicate superiority of the carbon dioxide intervention.
 
 ```{r questionlist, echo = FALSE, results = "asis"}
