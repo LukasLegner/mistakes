@@ -1,5 +1,5 @@
 ---
-title: "Randomized study on PSTD"
+title: "Randomized study on PTSD"
 params:
   lang: "en"
 ---
@@ -57,6 +57,10 @@ repeat
   if(problems(S))
     next
 
+  check <- prepare(task=task, S)
+  if(any(duplicated(check$alternatives)))
+    next
+
   break
 }
 
@@ -68,7 +72,7 @@ tab <- data.frame(
 
 row.names(tab) <- c("Sample size", "Mean CAPS-5 score", "Standard deviation")
 
-t <- prepare(task=task, S)
+t <- check
 sol <- format_feedback(t$correct, t$explanations, t$bugs, t$praise, t$blame, t$extra)
 ```
 
