@@ -37,16 +37,16 @@ expert(X, Y, tstat, []) :-
 
 % Mistakes
 buggy(X, Y, paired, []) :-
-    X = tstat3(N_A, N_B, Mu, S2_Pool, sqrt(dot(S2_Pool, _N))),
+    X = tstat2(N_A, N_B, Mu, S2_Pool),
     Y = dfrac(Mu, S2_Pool / sqrt(N_A + N_B)).
-
+    
 buggy(X, Y, paired, []) :-
     X = tstat3(N_A, N_B, Mu, S2_Pool, dot(S2_Pool, _N)),
     Y = dfrac(Mu, S2_Pool / (N_A + N_B)).
 
 buggy(X, Y, brackets, []) :-
-    X = tstat3(N_A, N_B, Mu_A - Mu_B, S2_Pool, _Denominator),
-    Y = Mu_A - dfrac(Mu_B, S2_Pool / sqrt(N_A + N_B)).
+    X = tstat3(_N_A, _N_B, Mu_A - Mu_B, _S2_Pool, Denominator),
+    Y = Mu_A - dfrac(Mu_B, Denominator).
 
 buggy(X, Y, wrongmu, []) :-
     X = tstat1(N_A, Mu_A, N_B, Mu_B, S2_Pool),
