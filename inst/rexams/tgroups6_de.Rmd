@@ -1,0 +1,102 @@
+---
+title: "Randomisierte Studie zu Rätsellösung"
+params:
+  lang: "de"
+---
+
+```{r, include=FALSE}
+library(exams)
+library(mathml)
+library(htmltools)
+library(mistakes)
+
+hook(s2_pool, subscript(s^2L, pool))
+hook(mu_A, subscript(mean(X), "A"))
+hook(mu_B, subscript(mean(X), "B"))
+hook(n_A, subscript(n, "A"))
+hook(n_B, subscript(n, "B"))
+hook(s_A, subscript(s, "A"))
+hook(s_B, subscript(s, "B"))
+
+task <- "tgroups6"
+plfile <- file.path("rexams", sprintf("%s.pl", task))
+rolog::consult(system.file(plfile, package="mistakes"))
+
+
+## DATA GENERATION
+repeat
+{
+  n_A <- sample(20:40, 1)
+  n_B <- n_A + sample(5:15, 1)
+
+  mu_A <- round(runif(1, 12, 20), 1)
+  mu_B <- round(runif(1, 8, 15), 1)
+
+  s_A <- round(runif(1, 5, 8), 1)
+  s_B <- round(runif(1, 2, 4), 1)
+
+  tratio <- (mu_A - mu_B) / sqrt(s_A^2/n_A + s_B^2/n_B)
+
+  if(abs(tratio) < 0.5 || abs(tratio) > 3.0)
+    next
+
+  Q <- quote(search(tgroups6, welch(mu_A, s_A, n_A, mu_B, s_B, n_B), .S, .R, .P, .E))
+  S <- findall(Q, options = list(preproc = as.rolog), env = environment())
+
+  if(problems(S))
+    next
+
+  break
+}
+
+
+
+tab <- data.frame(
+  "Bedingung A" = c(sprintf("%.0f", n_A), sprintf("%.1f", mu_A), sprintf("%.1f", s_A)), 
+  "Bedingung B" = c(sprintf("%.0f", n_B), sprintf("%.1f", mu_B), sprintf("%.1f", s_B)),
+  check.names = FALSE
+)
+
+row.names(tab) <- c("Stichprobengröße", "Mittlere Bearbeitungszeit (min)", "Standardabweichung (min)")
+
+t <- prepare(task=task, S)
+sol <- format_feedback(t$correct, t$explanations, t$bugs, t$praise, t$blame, t$extra)
+```
+
+
+Question
+========
+In einem sozialpsychologischen Experiment zu Frustration und Aufgabenleistung 
+wurden die Teilnehmenden zufällig zwei Bedingungen zugewiesen. 
+In Bedingung A bearbeiteten die Teilnehmenden eine Reihe unlösbarer Rätsel, 
+die Frustration auslösen sollten, in Bedingung B bearbeiteten sie lösbare Rätsel. 
+Nach einer kurzen Pause erhielten alle Teilnehmenden eine Reihe neuer Rätsel. 
+Die zur Bearbeitung dieser Rätsel benötigte Zeit (in Minuten) war das primäre Zielkriterium der Studie. 
+Betrachte die folgenden Daten: 
+
+````{r, echo=FALSE}
+knitr::kable(tab, align=c("c", "c", "l"))
+````
+Da in Bedingung A eine größere Variabilität der Aufgabenleistung erwartet wird, 
+berechne die Welch-Statistik für den Unterschied zwischen den Gruppenmittelwerten.
+Eine positive Welch-Statistik soll dabei eine Überlegenheit der Gruppe ohne Frustration anzeigen.
+
+````{r questionlist, echo = FALSE, results = "asis"}
+answerlist(t$alternatives, markup="markdown")
+````
+
+Solution
+========
+Die Welch-Statistik wird folgendermaßen berechnet: `r t$solution`
+
+```{r solutionlist, echo = FALSE, results = "asis"}
+sol <- lapply(sol, FUN=gsub, pattern="\\n", replacement="")
+answerlist(sol, markup="markdown")
+```
+
+Meta-information
+================
+extype: schoice
+exsolution: `r mchoice2string(t$correct, single=TRUE)`
+exname: tgroups6
+exshuffle: TRUE
