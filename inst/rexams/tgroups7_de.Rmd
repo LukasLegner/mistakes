@@ -1,0 +1,102 @@
+---
+title: "Statistiklernen mit einer App"
+params:
+  lang: "de"
+---
+
+```{r, include=FALSE}
+library(exams)
+library(mathml)
+library(htmltools)
+library(mistakes)
+
+task <- "tgroups7"
+plfile <- sprintf("%s.pl", task)
+if(!file.exists(plfile))
+  plfile <- system.file(file.path("rexams", plfile), package = "mistakes")
+rolog::consult(plfile)
+
+hook(m_A, subscript(mean(X), "A"))
+hook(s_A, subscript(s, "A"))
+hook(n_A, subscript(n, "A"))
+hook(m_B, subscript(mean(X), "B"))
+hook(s_B, subscript(s, "B"))
+hook(n_B, subscript(n, "B"))
+hook(s_pool, subscript(s, "pool"))
+
+repeat
+{
+  # unequal group sizes, so that the weighting of the variances matters
+  n_A <- sample(15:40, 1)
+  n_B <- sample(15:40, 1)
+  if(n_A == n_B)
+    next
+
+  s_A <- round(runif(1, 5, 10), 1)
+  s_B <- round(s_A * runif(1, 0.6, 1.4), 1)
+  m_B <- round(runif(1, 25, 35), 1)
+
+  t <- runif(1, 0.5, 3.0)
+  v_pool <- ((n_A - 1) * s_A^2 + (n_B - 1) * s_B^2) / (n_A + n_B - 2)
+  m_A <- round(m_B + t * sqrt(v_pool * (1/n_A + 1/n_B)), 1)
+  tratio <- (m_A - m_B) / sqrt(v_pool * (1/n_A + 1/n_B))
+
+  if(tratio < 0.5 || tratio > 3.0)
+    next
+
+  Q <- substitute(search(task, tgroups(m_A, s_A, n_A, m_B, s_B, n_B),
+                    .S, .R, .P, .E), list(task = as.name(task)))
+  S <- findall(Q, options=list(preproc=as.rolog), env=environment())
+
+  if(problems(S))
+    next
+
+  # response options must be distinguishable after rounding
+  if(any(duplicated(sprintf("%.2f", sapply(S, FUN="[[", "R")))))
+    next
+
+  break
+}
+
+tab <- data.frame(A = c(sprintf("%.1f", c(m_A, s_A)), n_A),
+                  B = c(sprintf("%.1f", c(m_B, s_B)), n_B))
+row.names(tab) <- c("Mittelwert", "SD", "N")
+
+t <- prepare(task=task, S)
+sol <- format_feedback(t$correct, t$explanations, t$bugs, t$praise, t$blame, t$extra)
+sol <- lapply(sol, FUN=gsub, pattern="\\n", replacement="")
+```
+
+Question
+========
+Eine Studie untersucht, ob Studierende, die sich mit einer 
+Lern-App auf eine Statistikklausur vorbereiten (Gruppe A), bessere Ergebnisse erzielen als Studierende, die sich mit einem Lehrbuch vorbereiten (Gruppe B). Insgesamt $n_\mathrm{A}=`r n_A`$ Studierende lernen mit der App und 
+$n_\mathrm{B}=`r n_B`$ Studierende lernen mit dem Lehrbuch. Das Zielkriterium ist die Punktzahl 
+in der Abschlussklausur (von 0 bis 60 Punkten). Die Varianzen in beiden Gruppen werden als gleich angenommen.
+Das Signifikanzniveau wird auf $\alpha=.05$ zweiseitig festgelegt.
+
+````{r, echo=FALSE}
+knitr::kable(tab, align="r", caption="_Tabelle 1._ Klausurergebnisse von Gruppe A (App) und Gruppe B (Lehrbuch).")
+````
+Unterscheiden sich die beiden Gruppen in ihren Klausurergebnissen? 
+Bitte gib den $t$-Wert an.
+
+````{r questionlist, echo = FALSE, results = "asis"}
+answerlist(t$alternatives, markup="markdown")
+````
+
+Solution
+========
+Die $t$-Statistik für unabhängige Stichproben wird folgendermaßen berechnet: 
+$t=$`r t$solution`
+
+```{r solutionlist, echo = FALSE, results = "asis"}
+answerlist(sol, markup="markdown")
+```
+
+Meta-information
+================
+extype: schoice
+exsolution: `r mchoice2string(t$correct, single=TRUE)`
+exname: tgroups7
+exshuffle: TRUE
