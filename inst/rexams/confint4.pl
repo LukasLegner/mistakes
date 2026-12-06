@@ -9,12 +9,21 @@ intermediate(stderror/4).
 
 expert(X, Y, stderror, []) :-
     X = confint4(N, D, D0, Q, Sd),
-    StdError = denote(se, Sd / sqrt(N), "with ~m denoting the standard error"),
+    lang(se, Text),
+    StdError = denote(se, Sd / sqrt(N), Text),
     Y = stderror(D, Q, D0, StdError).
 
 expert(X, Y, ci, []) :-
     X = stderror(D, Q, _D0, StandardError),
     Y = interval(D - dot(Q, StandardError), D + dot(Q,  StandardError)).
+
+lang(Id, Text),
+    lang(L),
+    lang(L, Id, Text0)
+ => Text = Text0.
+
+lang(en, se, "with ~m denoting the standard error").
+lang(de, se, "mit ~m für den Standardfehler").
 
 % Mistakes
 
@@ -26,7 +35,8 @@ buggy(X, Y, reference, []) :-
 % No square root
 buggy(X, Y, nosqrt, []) :-
     X = confint4(N, D, D0, Q, Sd),
-    StdError = denote(se, Sd / N, "with ~m denoting the standard error"),
+    lang(se, Text),
+    StdError = denote(se, Sd / N, Text),
     Y = stderror(D, Q, D0, StdError).
 
 % Feedback
@@ -38,3 +48,12 @@ blame(en, reference, "Careful, you used the expected reduction instead of the ob
 
 blame(en, nosqrt, "Careful, you used the sample size $N$ 
     instead of the square root of the sample size $N$ to calculate the standard error.").
+
+
+praise(de, stderror, "Du hast korrekt den geschätzten Standardfehler des Mittelwertsunterschieds berechnet.").
+
+praise(de, ci, "Du hast korrekt den beobachteten Mittelwertsunterschied herangezogen, um das Konfidenzintervall zu zentrieren.").
+
+blame(de, reference, "Vorsicht, du hast die erwartete Reduzierung anstelle des beobachteten Mittelwertsunterschieds verwendet.").
+
+blame(de, nosqrt, "Vorsicht, du hast die Stichprobengröße $N$ anstelle der Quadratwurzel der Stichprobengröße $N$ zur Berechnung des Standardfehlers verwendet.").

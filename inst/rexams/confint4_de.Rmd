@@ -1,0 +1,80 @@
+---
+title: "Konfidenzintervall"
+params:
+  lang: de
+---
+
+```{r, include=FALSE}
+library(exams)
+library(mathml)
+library(htmltools)
+library(mistakes)
+
+hook(s2, subscript(s^2, D))
+hook(s_d, subscript(s, D))
+hook(n, N)
+hook(quant, subscript(t, "0.975"))
+hook(d, mean(D))
+hook(d0, subscript(D, 0L))
+hook(se, italic(SE))
+
+task <- "confint4"
+plfile <- file.path("rexams", sprintf("%s.pl", task))
+rolog::consult(system.file(plfile, package="mistakes"))
+
+source("utility.R")
+
+## DATA GENERATION
+repeat
+{
+  n <- as.integer(round(runif(1, min=25, max=50)))
+  d0 <- round(runif(1, 9, 13)) 
+  d <- d0 + round(runif(1, 0.5, 2),1) 
+  s_d <- round(runif(1, 4, 8),1)
+  s2 <- s_d^2
+
+  quant <- round(qt(0.975, n - 1), 2)
+
+  Q <- quote(search(confint4, confint4(n, d, d0, quant, s_d), .S, .R, .P, .E))
+  S <- findall(Q, options=list(preproc=as.rolog), env=environment())
+
+  if(problems(S))
+    next
+
+  break
+}
+
+t <- prepare(task=task, S)
+sol <- format_feedback(t$correct, t$explanations, t$bugs, t$praise, t$blame, t$extra)
+```
+
+Question
+========
+Eine Stichprobe von $N=`r n`$ Krankenhauspflegekräften nahm an einer Schulung zur Reduzierung von Burnout teil.
+Burnout wurde vor und nach der Teilnahme mittels der Subskala zur emotionalen Erschöpfung des _Maslach Burnout Inventory_ (MBI) erfasst.
+Die Schulung zielt auf eine Reduzierung von $D_0=`r d0`$ Punkten auf der MBI-Skala ab.
+Der Mittelwertsunterschied beträgt $\overline{D}=`r d`$ mit Varianz ${s_D}^2=`r s2`$.
+Das 97.5ste Perzentil der $t$-Verteilung mit $`r n - 1`$ Freiheitsgraden ist $`r quant`$ und 
+es wird angenommen, dass die Mittelwertsunterschiede normalverteilt sind.
+
+Berechne das zweiseitige $95\%$ Konfidenzintervall des Mittelwertunterschieds der MBI-Skala vor und nach der Schulung. 
+
+```{r questionlist, echo = FALSE, results = "asis"}
+answerlist(t$alternatives, markup="markdown")
+```
+
+Solution
+========
+Das zweiseitige $95\%$ Konfidenzintervall wird folgendermaßen berechnet: `r t$solution`
+
+```{r solutionlist, echo = FALSE, results = "asis"}
+sol <- lapply(sol, FUN=gsub, pattern="\\n", replacement="")
+answerlist(sol, markup="markdown")
+```
+
+Meta-information
+================
+extype: schoice
+exsolution: `r mchoice2string(t$correct, single=TRUE)`
+exname: confint4
+exshuffle: TRUE
