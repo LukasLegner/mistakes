@@ -1,0 +1,70 @@
+---
+title: "Konfidenzintervall"
+params:
+  lang: de
+---
+
+```{r, include=FALSE}
+library(exams)
+library(mathml)
+library(htmltools)
+library(mistakes)
+
+hook(n, N)
+hook(p, P)
+hook(quant, z)
+
+task <- "confint1"
+plfile <- file.path("rexams", sprintf("%s.pl", task))
+rolog::consult(system.file(plfile, package="mistakes"))
+
+source("utility.R")
+
+## DATA GENERATION
+repeat
+{
+  mu <- 100
+  sigma <- 15
+  n <- as.integer(round(runif(1, min=25, max=50)))
+  perc <- sample(c(50, 80, 90, 95), 1)
+  p <- perc / 100
+  Q <- quote(search(confint1, confint1(mu, sigma, n, p), .S, .R, .P, .E))
+  S <- findall(Q, options=list(preproc=as.rolog), env=environment())
+
+  if(problems(S))
+    next
+
+  break
+}
+
+t <- prepare(task=task, S)
+sol <- format_feedback(t$correct, t$explanations, t$bugs, t$praise, t$blame, t$extra)
+```
+
+Question
+========
+
+IQ-Werte sind in der Allgemeinbevölkerung annäherungsweise normalverteilt mit Erwartungswert $\mu=100$ und Standardabweichung $\sigma=15$.
+Für diese Übung wird angenommen, dass die IQ-Werte in einer bestimmten Schule derselben Verteilung folgen.
+Zwischen welchen beiden Werten fallen die zentralen $`r perc`\%$ der Stichprobenmittelwerte 
+bei einer wiederholten Stichprobenziehung der Größe $N=`r n`$ aus dieser Schule? 
+
+```{r questionlist, echo = FALSE, results = "asis"}
+answerlist(t$alternatives, markup="markdown")
+```
+
+Solution
+========
+Das `r perc`%-Konfidenzintervall wird folgendermaßen berechet: `r t$solution`
+
+```{r solutionlist, echo = FALSE, results = "asis"}
+sol <- lapply(sol, FUN=gsub, pattern="\\n", replacement="")
+answerlist(sol, markup="markdown")
+```
+
+Meta-information
+================
+extype: schoice
+exsolution: `r mchoice2string(t$correct, single=TRUE)`
+exname: confint1
+exshuffle: TRUE
