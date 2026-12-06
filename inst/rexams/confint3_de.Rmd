@@ -60,7 +60,7 @@ tab <- data.frame(
   check.names = FALSE
 )
 
-row.names(tab) <- c("Stichprobengröße", "Mittlere Skalenwert auf CAPS-5", "Standardabweichung")
+row.names(tab) <- c("Stichprobengröße", "Mittlerer Skalenwert auf CAPS-5", "Standardabweichung")
 
 
 t <- prepare(task=task, S)
@@ -77,7 +77,7 @@ knitr::kable(tab, align=c("c", "c", "l"))
 ```
 Unter Annahme von Varianzhomogenität zwischen den Gruppen beträgt die gepoolte Varianz $s^2_\mathrm{pool}=`r s2_pool`$. 
 Das 97.5ste Perzentil der $t$-Verteilung mit $`r n_A + n_B - 2`$ Freiheitsgraden ist $`r quant`$. 
-Bereche das zweiseitige $95\%$ Konfidenzintervall des PTSD-Mittelwertes. 
+Berechne das zweiseitige $95\%$ Konfidenzintervall des PTSD-Mittelwertsunterschieds. 
 
 ```{r questionlist, echo = FALSE, results = "asis"}
 answerlist(t$alternatives, markup="markdown")
