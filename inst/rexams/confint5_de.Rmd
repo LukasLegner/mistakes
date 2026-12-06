@@ -67,11 +67,11 @@ Question
 ========
 
 In einer umweltpsychologischen Studie wurden TeilnehmerInnen zufällig an eine von zwei informationsbasierten Interventionen zugewiesen.
-Die TeilnehmerInnen in der Bedingung A ($N=`r n_A`$) bekamen Informationen über Tierwohl und die Umweltauswirkungen von Nahrungsmittel.  
-Die TeilnehmerInnen in der Bedingung B ($N=`r n_B`$) bekamen Informationen nur über Tierwohl.
-Die primäre Zielgröße war die von jedem Teilnehmer gewählte Anzahl vegetarischer Mahlzeiten in der Universitätsmensa im Zeitraum von einer Woche.    
-In der Bedingung A wurden $\overline{X}_\mathrm{A}=`r x_A`$ vegetarische Mahlzeiten gewählt im Vergleich zu den $\overline{X}_\mathrm{B}=`r x_B`$ 
-in der Bedingung B. Die Standardabweichungen sind $s_\mathrm{A}=`r s_A`$ bzw. $s_\mathrm{B}=`r s_B`$.
+Die TeilnehmerInnen in Bedingung A ($N=`r n_A`$) bekamen Informationen über Tierwohl und die Umweltauswirkungen von Nahrungsmittel.  
+Die TeilnehmerInnen in Bedingung B ($N=`r n_B`$) bekamen Informationen nur über Tierwohl.
+Die primäre Zielgröße war die gewählte Anzahl vegetarischer Mahlzeiten in der Universitätsmensa im Zeitraum von einer Woche.    
+In Bedingung A wurden $\overline{X}_\mathrm{A}=`r x_A`$ vegetarische Mahlzeiten gewählt im Vergleich zu den $\overline{X}_\mathrm{B}=`r x_B`$ 
+in Bedingung B. Die Standardabweichungen sind $s_\mathrm{A}=`r s_A`$ bzw. $s_\mathrm{B}=`r s_B`$.
 
 Das 97.5ste Perzentil der $t$-Verteilung mit $`r n_A + n_B - 2`$ Freiheitsgraden ist $`r quant`$ und 
 es wird Varianzhomogenität zwischen den Bedingungen angenommen.
