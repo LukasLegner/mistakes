@@ -1,5 +1,5 @@
 ---
-title: "Confidence interval"
+title: "Konfidenzintervall"
 params:
   lang: de
 ---
@@ -46,9 +46,9 @@ Question
 ========
 Eine Stichprobe von $N=`r n`$ Studierenden nahm an einem semesterlangen Kurs zur Verbesserung des Wohlbefindens teil.
 Gemäß der Forschungshypothese sollte am Ende des Kurses das Gesamtergebnis zum Wohlbefinden höher als der Referenzwert von $\mu_0=`r mu0`$ sein.
-Der Mittelwert ist $\overline{X}=`r xbar`$ und die Standardabweichung ist $s_D=`r s_d`$.
-Unter Annahme einer annäherungsweisen Normalverteilung der Werte zum Wohlbefinden berechne das zweiseitige $95\%$ Konfidenzintervall. 
-
+Der Mittelwert ist $\overline{X}=`r xbar`$ und die Standardabweichung ist $s_D=`r s_d`$. 
+Es wird angenommen, dass die Werte zum Wohlbefinden annäherungsweise normalverteilt sind. 
+Berechne das zweiseitige $95\%$ Konfidenzintervall des Mittelwertes. 
 
 ```{r questionlist, echo = FALSE, results = "asis"}
 answerlist(t$alternatives, markup="markdown")
