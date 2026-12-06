@@ -18,8 +18,17 @@ expert(X, Y, mean, []) :-
 
 expert(X, Y, ci, []) :-
     X = ci(N, Xbar, StandardError),
-    Q = denote(quant, qt(round(0.975, 3), N-1), "with ~m denoting the quantile of the $t$-distribution."),
+    lang(qt, Text),
+    Q = denote(quant, qt(round(0.975, 3), N-1), Text),
     Y = interval(Xbar - Q * StandardError, Xbar + Q * StandardError).
+
+lang(Id, Text),
+    lang(L),
+    lang(L, Id, Text0)
+ => Text = Text0.
+
+lang(en, qt, "with ~m denoting the quantile of the $t$-distribution.").
+lang(de, qt, "mit ~m für das Quantil der $t$-Verteilung.").
 
 % Mistakes
 
@@ -46,3 +55,17 @@ blame(en, reference, "Careful, you centered the confidence interval around the r
 
 blame(en, nosqrt, "Careful, you used the sample size $N$ instead of the square root of the sample size $N$
     to calculate the standard error.").
+
+
+praise(de, stderror, "Du hast den Standardfehler des Mittelwertes korrekt bestimmt, 
+    indem du die Standardabweichung durch ~m geteilt hast."-[sqrt(n)]).
+
+praise(de, mean, "Du hast korrekt den Mittelwert zur Berechnung des zentralen Intervalls herangezogen.").
+
+praise(de, ci, "Du hast korrekt das gegebene $t$-Quantil zur Berechnung des Konfindenzintervalls verwendet.").
+
+blame(de, reference, "Vorsicht, du hast das Konfidenzintervall um den Referenzwert zentriert, 
+    anstatt den beobachteten Stichprobenmittelwert zu verwenden.").
+
+blame(de, nosqrt, "Vorsicht, du hast die Stichprobengröße $N$ 
+    anstelle der Quadratwurzel der Stichprobengröße $N$ zur Berechnung des Standardfehlers verwendet.").
