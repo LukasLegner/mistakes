@@ -11,7 +11,8 @@ intermediate(stderror2/4).
 
 expert(X, Y, pool, []) :-
     X = confint5(N_A, N_B, X_A, X_B, Sd_A, Sd_B, Q),
-    P = denote(s2_pool, dfrac((N_A - 1) * Sd_A^2 + (N_B - 1) * Sd_B^2, N_A + N_B - 2), "with ~m denoting the pooled variance"),
+    lang(pool, Text),
+    P = denote(s2_pool, dfrac((N_A - 1) * Sd_A^2 + (N_B - 1) * Sd_B^2, N_A + N_B - 2), Text),
     Y = pool(N_A, N_B, X_A, X_B, P, Q).
 
 expert(X, Y, stderror1, []) :-
@@ -24,15 +25,27 @@ expert(X, Y, stderror2, []) :-
 
 expert(X, Y, ci, []) :-
     X = stderror2(X_A, X_B, S, Q),
-    StdError = denote(se, S, "with ~m denoting the standard error"),
+    lang(se, Text),
+    StdError = denote(se, S, Text),
     Y = interval(X_A - X_B - dot(Q, StdError), X_A + X_B + dot(Q, StdError)).
+
+lang(Id, Text),
+    lang(L),
+    lang(L, Id, Text0)
+ => Text = Text0.
+
+lang(en, se, "with ~m denoting the standard error").
+lang(de, se, "mit ~m für den Standardfehler").
+lang(en, pool, "with ~m denoting the pooled variance").
+lang(de, pool, "mit ~m für die gepoolte Varianz").
 
 % Mistakes
 
 % Standard deviation instead of variance
 buggy(X, Y, sd, []) :-
     X = confint5(N_A, N_B, X_A, X_B, Sd_A, Sd_B, Q),
-    P = denote(s2_pool, dfrac((N_A - 1) * Sd_A + (N_B - 1) * Sd_B, N_A + N_B - 2), "with ~m denoting the pooled variance"),
+    lang(pool, Text),
+    P = denote(s2_pool, dfrac((N_A - 1) * Sd_A + (N_B - 1) * Sd_B, N_A + N_B - 2), Text),
     Y = pool(N_A, N_B, X_A, X_B, P, Q).
 
 % No square root
@@ -60,3 +73,19 @@ blame(en, nosqrt, "Careful, you forgot to take the square root when calculating 
 
 blame(en, reciprocal, "Careful, when calculating the standard error, you added the two sample sizes before taking the reciprocal, 
     ~m instead of ~m."-[1/(n_A + n_B), 1/n_A + 1/n_B]).
+
+
+praise(de, pool, "Du hast korrekt die gepoolte Varianz anhand der Stichprobenvarianzen und den entsprechenden Freiheitsgraden berechnet.").
+
+praise(de, stderror1, "Du hast korrekt den geschätzten Standardfehler der Differenz zwischen den Gruppenmittelwerten berechnet.").
+
+praise(de, stderror2, na).
+
+praise(de, ci, "Du hast korrekt den beobachteten Mittelwertsunterschied herangezogen, um das Konfidenzintervall zu zentrieren.").
+
+blame(de, sd, "Vorsicht, du hast die Standardabweichungen anstelle der Varianzen bei der Berechnung der gepoolten Varianz verwendet.").
+
+blame(de, nosqrt, "Vorsicht, du hast die Quadratwurzel bei der Berechnung des Standardfehlers vergessen.").
+
+blame(de, reciprocal, "Vorsicht, bei der Berechnung des Standardfehlers hast du die Stichprobengrößen addiert, bevor du den Kehrwert gebildet hast,
+    also ~m anstelle von ~m."-[1/(n_A + n_B), 1/n_A + 1/n_B]).

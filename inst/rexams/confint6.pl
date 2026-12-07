@@ -18,8 +18,17 @@ expert(X, Y, quant, []) :-
 
 expert(X, Y, ci, []) :-
     X = quant(Xbar, _Mu0, S, Q),
-    StdError = denote(se, S, "with ~m denoting the standard error"),
+    lang(se, Text),
+    StdError = denote(se, S, Text),
     Y = interval(Xbar - dot(Q, StdError), Xbar + dot(Q, StdError)).
+
+lang(Id, Text),
+    lang(L),
+    lang(L, Id, Text0)
+ => Text = Text0.
+
+lang(en, se, "with ~m denoting the standard error").
+lang(de, se, "mit ~m für den Standardfehler").
 
 % Mistakes
 
@@ -36,7 +45,8 @@ buggy(X, Y, wrongci, []) :-
 % Reference value mu0 instead of mean
 buggy(X, Y, reference, []) :-
     X = quant(_Xbar, Mu0, S, Q),
-    StdError = denote(se, S, "with ~m denoting the standard error"),
+    lang(se, Text),
+    StdError = denote(se, S, Text),
     Y = interval(Mu0 - dot(Q, StdError), Mu0 + dot(Q, StdError)).
 
 % Feedback
@@ -55,3 +65,17 @@ blame(en, nosqrt, "Careful, you used the sample size $N$ instead of the square r
 
 blame(en, reference, "Careful, you centered the confidence interval around the reference value,
     instead of using the observed sample mean.").
+
+
+praise(de, stderror, "Du hast den Standardfehler des Mittelwertes korrekt bestimmt, 
+    indem du die Standardabweichung durch ~m geteilt hast."-[sqrt(n)]).
+
+praise(de, quant, "Du hast das korrekte Quantil der $t$-Verteilung eingesetzt.").
+
+praise(de, ci, "Du hast korrekt den Stichprobenmittelwert zur Zentrierung des Konfidenzintervalls verwendet.").
+
+blame(de, wrongci, "Vorsicht, du hast das ~m-Konfidenzintervall anstelle des ~m-Konfidenzintervalls berechnet."-[q95, q90]).
+
+blame(de, nosqrt, "Vorsicht, du hast die Stichprobengröße $N$ anstelle der Quadratwurzel der Stichprobengröße $N$ bei der Berechnung des Standardfehlers verwendet.").
+
+blame(de, reference, "Vorsicht, du hast das Konfidenzintervall um den Referenzwert anstelle des beobachteten Stichprobenmittelwertes zentriert.").
